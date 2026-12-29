@@ -28,3 +28,12 @@ article:nth-of-type(3) .screen{background:#fae7c9}
 footer{border-top:var(--line);border-bottom:0;padding:32px 0 44px}
 @media(max-width:800px){article,.intro{grid-template-columns:1fr;gap:28px;padding:40px 0}.orbit{width:min(80%,335px);margin:auto}.intro{padding-bottom:12px}nav,header{gap:14px;font-size:14px}.brand{font-size:18px;gap:6px}.brand img{width:24px;height:24px}footer{flex-wrap:wrap}h1{font-size:10.8vw}.links{font-size:15px}small{font-size:11px}h2{padding-top:36px}}
 @media(max-width:420px){header nav a:last-child{display:none}}
+#simulation{padding:48px 0 24px;border-bottom:var(--line)}
+#simulation h2{padding-top:14px}
+#simulation p{max-width:66ch}
+.gallery{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:30px}
+figure{margin:0}
+figure:first-child{grid-column:1/-1}
+figure img{display:block;width:100%;height:auto;border-radius:12px;cursor:zoom-in}
+figcaption{font-size:16px;line-height:1.5;color:#454f65;margin-top:12px}
+@media(max-width:800px){.gallery{grid-template-columns:1fr}#simulation{padding-top:36px}}
