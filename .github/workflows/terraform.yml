@@ -38,7 +38,7 @@ jobs:
   # CLOUDFLARE_ACCOUNT_ID repository variable is set, and on forks, which
   # cannot read the secrets.
   deploy:
-    name: ${{ github.event_name == 'pull_request' && 'plan' || 'apply' }}
+    name: plan and apply
     needs: validate
     if: >-
       vars.CLOUDFLARE_ACCOUNT_ID != '' &&
