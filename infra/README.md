@@ -19,7 +19,7 @@ This takes about 15 minutes. You will create one bucket and two tokens in Cloudf
 | `portfolio-terraform-state` | Reading and writing Terraform's state file | R2 |
 | `portfolio-terraform` | Managing the Worker's hostnames | Account API tokens |
 
-Both are **account** API tokens, not user API tokens, so they belong to the Cloudflare account rather than to a person's login. Leave any existing token alone: the site's own builds may be using it.
+Both are **account** API tokens, not user API tokens, so they belong to the Cloudflare account rather than to a person's login. Leave the existing `domhough-portfolio build token` alone: Cloudflare made it for the site's own builds.
 
 ### 1. Create the state bucket
 
@@ -46,32 +46,34 @@ Cloudflare's guide: [R2 authentication](https://developers.cloudflare.com/r2/api
 
 ### 3. Create the Cloudflare token
 
-Open [Account API tokens](https://dash.cloudflare.com/?to=/:account/settings/api-tokens), select **Create token**, and name it `portfolio-terraform`. Choose **Start from scratch** rather than a template.
+Open [Create an account API token](https://dash.cloudflare.com/?to=/:account/settings/api-tokens/create). The top of the page must say **Account API tokens > Create a token**. If you are asked to choose between an account, zone or user policy, you are on the *user* token page, which is a different form.
 
-A policy is a set of permissions plus what they apply to. This one token needs two policies:
+1. **Token name:** replace the random name with `portfolio-terraform`.
+2. **Permission policies:** select **Start from scratch**. This opens the first policy.
+3. **First policy**, which lets Terraform change the Worker:
+   1. Leave the dropdown on **Entire Account**.
+   2. Search for `workers scripts`. On the **Workers** row, tick **Editor**. Ignore the **Workers Scripts** row marked Legacy.
+4. Select **Add policy**.
+5. **Second policy**, which lets it attach hostnames to your domains:
+   1. Change the dropdown from **Entire Account** to **Specified Domains**.
+   2. In **Select domains...**, pick all five: `domhough.dev`, `domhough.com`, `domhough.co.uk`, `dominicrollasonhough.com` and `dominicrollasonhough.co.uk`.
+   3. Search for `routes`. On the **Workers Routes** row, tick **Edit**.
+   4. Clear the search and type `zone`. On the row called just **Zone**, under DNS & Zones, tick **Read**.
+6. **Token expiration:** **1 year**. The workflow will start failing when it expires, and you then make a new token. **No expiration** also works, but a leaked token would stay valid until you revoke it.
+7. **Client IP address filtering:** leave it empty. GitHub's servers don't use a fixed address.
+8. Select **Review token**. Check that it lists only these three permissions, then create it:
 
-| | Policy 1: account | Policy 2: zone |
-| --- | --- | --- |
-| Start with | **Account policy** | **Add policy**, then a zone policy |
-| Scope | **Entire Account** | **Specified Domains**, then all five below |
-| Permission | **Workers Scripts** | **Zone** |
-| Access level | **Edit** | **Read** |
-| Why | Attaches hostnames to the Worker | Looks up each domain's ID |
+   | Applies to | Permission | Why |
+   | --- | --- | --- |
+   | Entire account | Workers: Editor | Change which hostnames the Worker serves |
+   | The five domains | Workers Routes: Edit | Attach a hostname on that domain |
+   | The five domains | Zone: Read | Look up each domain's ID |
 
-The five domains are `domhough.dev`, `domhough.com`, `domhough.co.uk`, `dominicrollasonhough.com` and `dominicrollasonhough.co.uk`.
+9. Keep the page open and copy the token in step 4. It starts with `cfat_`.
 
-- **Don't add a user policy.** Terraform never touches a personal profile.
-- **Don't add** DNS, Zone Settings, Workers Routes or anything else. Zone > Read cannot change a domain.
-- Workers Scripts > Edit covers every Worker in the account, not only this one. Cloudflare's narrower single-Worker permissions are not listed as accepted for managing hostnames.
+Don't use **Bulk Select**, which adds every permission. Workers: Editor covers every Worker in the account because Cloudflare doesn't yet support limiting custom domains to one Worker.
 
-Then:
-
-1. Token expiration: **1 year**. The workflow will start failing when it expires, and you then make a new token. **No expiration** also works, but a leaked token would stay valid until you revoke it.
-2. Client IP address filtering: leave empty. GitHub's servers don't use a fixed address.
-3. Continue to the summary and check that it lists exactly the two policies above.
-4. Select **Create token**. Keep the page open and copy the token in step 4. It starts with `cfat_`.
-
-Cloudflare's guides: [Account API tokens](https://developers.cloudflare.com/fundamentals/api/get-started/account-owned-tokens/) and [permissions reference](https://developers.cloudflare.com/fundamentals/api/reference/permissions/).
+Cloudflare's guides: [Account API tokens](https://developers.cloudflare.com/fundamentals/api/get-started/account-owned-tokens/) and [Workers permissions](https://developers.cloudflare.com/workers/authorization/workers/).
 
 ### 4. Save the secrets in GitHub
 
@@ -87,7 +89,7 @@ Open [Actions secrets](https://github.com/DomHough/Portfolio/settings/secrets/ac
 
 Do this last, because it switches the plan and apply job on.
 
-1. Copy the account ID: in the [Cloudflare dashboard](https://dash.cloudflare.com/), press Cmd+K or Ctrl+K, type `Copy account ID` and select the result.
+1. Copy the **Account ID** from **Account Details** on the [R2 overview page](https://dash.cloudflare.com/?to=/:account/r2/overview).
 2. Open [Actions variables](https://github.com/DomHough/Portfolio/settings/variables/actions). This is the **Variables** tab, not Secrets.
 3. Select **New repository variable**. Name: `CLOUDFLARE_ACCOUNT_ID`. Value: the account ID.
 
