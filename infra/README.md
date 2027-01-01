@@ -13,8 +13,8 @@ This repository is public, so plans and logs are public too. Keep private values
 ## First-time setup
 
 1. Create a private R2 bucket called `domhough-terraform-state` in the Cloudflare dashboard.
-2. Create an R2 API token limited to that bucket, with Object Read & Write.
-3. Create a Cloudflare API token with Account > Workers Scripts > Edit and Zone > Zone > Read, covering all five zones.
+2. In R2's API token page, create an **account** API token limited to that bucket, with Object Read & Write.
+3. In Manage account > Account API tokens, create a second **account** API token with Account > Workers Scripts > Edit and Zone > Zone > Read, covering all five zones. Leave any existing token alone: the site's own builds may be using it.
 4. In the repository's Settings > Secrets and variables > Actions, add these secrets:
 
    | Secret | Value |
