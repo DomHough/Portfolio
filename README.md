@@ -8,4 +8,4 @@ Install Node.js 22 or later. Run `npm ci` and `npm test`. To preview the static 
 
 ## Deployment
 
-Cloudflare Workers serves the files in `public/`. The Worker redirects alternate domains to the HTTPS canonical address while preserving paths and query strings. Domains are listed in `wrangler.json`. Run `npx wrangler deploy --dry-run` to check the bundle or `npm run deploy` from an authorised environment to publish it.
+Cloudflare Workers serves the files in `public/`. The Worker redirects alternate domains to the HTTPS canonical address while preserving paths and query strings. Domains and email forwarding are managed by Terraform in [`infra/`](infra/README.md). Run `npx wrangler deploy --dry-run` to check the bundle or `npm run deploy` from an authorised environment to publish it.
