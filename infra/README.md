@@ -117,6 +117,6 @@ To set it up, or to change the inboxes:
 
 1. Open [Destination addresses](https://dash.cloudflare.com/?to=/:account/email-service/routing/destination-addresses). Enter each inbox and select **Add address**. Then click the link in the email Cloudflare sends to that inbox. Forwarding to an unverified inbox fails.
 2. Open the [Worker's settings](https://dash.cloudflare.com/?to=/:account/workers/services/view/domhough-portfolio/production/settings). Next to **Runtime variables and secrets**, select **Add variable**.
-3. Keep **Production** ticked. Key: `FORWARD_TO`. Value: the inboxes separated by a comma. Tick **Secret**, then select **Add variable and deploy**.
+3. Keep **Production** ticked. Key: `FORWARD_TO`. Value: the inboxes separated by a comma. Tick **Secret**, then select **Add variable and deploy**. It must be listed as a secret, not a variable: each deploy removes plain variables that aren't in `wrangler.json`, which would stop forwarding.
 
 To change the public address, edit `email_local_part` in `email.tf`.
