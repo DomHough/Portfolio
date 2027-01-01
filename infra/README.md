@@ -1,6 +1,6 @@
 # Hosting infrastructure
 
-Terraform manages the ten hostnames attached to the `domhough-portfolio` Worker, and GitHub Actions runs it. Workers Builds still publishes the site itself: pushing to `main` runs Wrangler, which uploads `worker.js` and `public/`.
+Terraform manages the ten hostnames attached to the `domhough-portfolio` Worker and the email forwarding on all five domains. GitHub Actions runs it. Workers Builds still publishes the site itself: pushing to `main` runs Wrangler, which uploads `worker.js` and `public/`.
 
 - **Pull request touching `infra/`:** the workflow validates the config and shows the plan on the run page.
 - **Merge to `main`:** the workflow plans again and applies the result.
@@ -8,7 +8,7 @@ Terraform manages the ten hostnames attached to the `domhough-portfolio` Worker,
 
 The five zones are only looked up, never managed, so Terraform cannot delete a domain.
 
-This repository is public, so plans and logs are public too. Keep private values, such as a personal email address, out of `.tf` files: pass them in as GitHub secrets through variables marked `sensitive`.
+This repository is public, so plans and logs are public too. Keep private values, such as a personal email address, out of `.tf` files: store them as secrets in Cloudflare or GitHub. The workflow only hides values that are saved as GitHub secrets.
 
 ## First-time setup
 
@@ -17,7 +17,7 @@ This takes about 15 minutes. You will create one bucket and two tokens in Cloudf
 | Token name | What it is for | Made in |
 | --- | --- | --- |
 | `portfolio-terraform-state` | Reading and writing Terraform's state file | R2 |
-| `portfolio-terraform` | Managing the Worker's hostnames | Account API tokens |
+| `portfolio-terraform` | Managing the hostnames and email forwarding | Account API tokens |
 
 Both are **account** API tokens, not user API tokens, so they belong to the Cloudflare account rather than to a person's login. Leave the existing `domhough-portfolio build token` alone: Cloudflare made it for the site's own builds.
 
@@ -59,15 +59,19 @@ Open [Create an account API token](https://dash.cloudflare.com/?to=/:account/set
    2. In **Select domains...**, pick all five: `domhough.dev`, `domhough.com`, `domhough.co.uk`, `dominicrollasonhough.com` and `dominicrollasonhough.co.uk`.
    3. Search for `routes`. On the **Workers Routes** row, tick **Edit**.
    4. Clear the search and type `zone`. On the row called just **Zone**, under DNS & Zones, tick **Read**.
+   5. Search for `zone settings`. On the **Zone Settings** row, tick **Edit**.
+   6. Search for `email`. On the **Email Routing Rules** row, tick **Edit**.
 6. **Token expiration:** **1 year**. The workflow will start failing when it expires, and you then make a new token. **No expiration** also works, but a leaked token would stay valid until you revoke it.
 7. **Client IP address filtering:** leave it empty. GitHub's servers don't use a fixed address.
-8. Select **Review token**. Check that it lists only these three permissions, then create it:
+8. Select **Review token**. Check that it lists only these five permissions, then create it:
 
    | Applies to | Permission | Why |
    | --- | --- | --- |
    | Entire account | Workers: Editor | Change which hostnames the Worker serves |
    | The five domains | Workers Routes: Edit | Attach a hostname on that domain |
    | The five domains | Zone: Read | Look up each domain's ID |
+   | The five domains | Zone Settings: Edit | Turn on Email Routing |
+   | The five domains | Email Routing Rules: Edit | Manage the forwarding rules |
 
 9. Keep the page open and copy the token in step 4. It starts with `cfat_`.
 
@@ -95,15 +99,24 @@ Do this last, because it switches the plan and apply job on.
 
 GitHub's guides: [secrets](https://docs.github.com/en/actions/security-for-github-actions/security-guides/using-secrets-in-github-actions) and [variables](https://docs.github.com/actions/learn-github-actions/variables).
 
-### 6. Check the first plan
+### 6. Check the plan
 
-1. Open the [Terraform workflow](https://github.com/DomHough/Portfolio/actions/workflows/terraform.yml), select the latest run for the pull request, then **Re-run all jobs**.
-2. Read the plan on the run's summary page. It must say **10 to import, 0 to add, 0 to destroy**. Stop if it shows anything else, and read any in-place change before accepting it.
-3. Merge the pull request. Merging applies the plan.
+1. Open the [Terraform runs](https://github.com/DomHough/Portfolio/actions/workflows/terraform.yml), select the latest run, then **Re-run all jobs**. A skipped **plan and apply** job means the variable from step 5 is missing.
+2. Read the plan on the run's summary page. It should have nothing to destroy, and no changes you don't expect.
+3. Merging to `main` applies it.
 
-## After the first apply
+If you ever lose the state bucket, the hostnames still exist in Cloudflare, so import them instead of letting Terraform add them again. The history of `infra/imports.tf` shows how.
 
-In a follow-up pull request:
+## Email forwarding
 
-1. Delete `imports.tf`.
-2. Remove `routes` from `wrangler.json`, so that the hostnames are defined in one place. Keep `workers_dev` and `preview_urls` set to `false`. Wrangler only changes custom domains when `routes` lists some, so the next deploy leaves them attached.
+Mail to `hello@` on each of the five domains goes to every inbox in the Worker's `FORWARD_TO` secret. A Cloudflare routing rule can only name one destination, so each rule hands the email to the Worker, and `email.js` forwards it to all of them. If one inbox refuses an email, the others still get it. If they all do, the sender's server is asked to try again.
+
+The inboxes live only in Cloudflare. Don't add them to this repository or to GitHub.
+
+To set it up, or to change the inboxes:
+
+1. Open [Destination addresses](https://dash.cloudflare.com/?to=/:account/email-service/routing/destination-addresses). Enter each inbox and select **Add address**. Then click the link in the email Cloudflare sends to that inbox. Forwarding to an unverified inbox fails.
+2. Open the [Worker's settings](https://dash.cloudflare.com/?to=/:account/workers/services/view/domhough-portfolio/production/settings). Next to **Runtime variables and secrets**, select **Add variable**.
+3. Keep **Production** ticked. Key: `FORWARD_TO`. Value: the inboxes separated by a comma. Tick **Secret**, then select **Add variable and deploy**. It must be listed as a secret, not a variable: each deploy removes plain variables that aren't in `wrangler.json`, which would stop forwarding.
+
+To change the public address, edit `email_local_part` in `email.tf`.

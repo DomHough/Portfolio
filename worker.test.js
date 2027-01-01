@@ -1,9 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import worker from './worker.js';
-const {routes}=JSON.parse(fs.readFileSync('wrangler.json'));
-for(const {pattern} of routes)for(const scheme of ['http','https']){
+const domains=['domhough.dev','domhough.com','domhough.co.uk','dominicrollasonhough.com','dominicrollasonhough.co.uk'];
+for(const pattern of domains.flatMap(domain=>[domain,'www.'+domain]))for(const scheme of ['http','https']){
  test(scheme+' '+pattern,async()=>{
   const path='/path/test?x=abc&y=1';
   const r=await worker.fetch(new Request(scheme+'://'+pattern+path),{ASSETS:{fetch:()=>new Response('OK')}});

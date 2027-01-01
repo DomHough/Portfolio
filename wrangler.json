@@ -9,47 +9,5 @@
     "directory": "./public",
     "binding": "ASSETS",
     "run_worker_first": true
-  },
-  "routes": [
-    {
-      "pattern": "domhough.dev",
-      "custom_domain": true
-    },
-    {
-      "pattern": "www.domhough.dev",
-      "custom_domain": true
-    },
-    {
-      "pattern": "domhough.com",
-      "custom_domain": true
-    },
-    {
-      "pattern": "www.domhough.com",
-      "custom_domain": true
-    },
-    {
-      "pattern": "domhough.co.uk",
-      "custom_domain": true
-    },
-    {
-      "pattern": "www.domhough.co.uk",
-      "custom_domain": true
-    },
-    {
-      "pattern": "dominicrollasonhough.com",
-      "custom_domain": true
-    },
-    {
-      "pattern": "www.dominicrollasonhough.com",
-      "custom_domain": true
-    },
-    {
-      "pattern": "dominicrollasonhough.co.uk",
-      "custom_domain": true
-    },
-    {
-      "pattern": "www.dominicrollasonhough.co.uk",
-      "custom_domain": true
-    }
-  ]
+  }
 }

@@ -1,3 +1,5 @@
+import { forwardEmail } from "./email.js";
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -8,5 +10,9 @@ export default {
       return Response.redirect(url.href, 301);
     }
     return env.ASSETS.fetch(request);
+  },
+
+  async email(message, env) {
+    await forwardEmail(message, env);
   }
 };
